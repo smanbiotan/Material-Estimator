@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#334155"/></linearGradient>
+<pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity=".07"/></pattern></defs>
+<rect width="1600" height="900" fill="url(#sky)"/><rect width="1600" height="900" fill="url(#dots)"/>
+<rect x="0" y="0" width="1600" height="760" fill="#334155"/>
+<path d="M0 0 H980 C940 160 1010 300 960 460 C930 560 990 660 960 760 H0 Z" fill="#fbbf24"/>
+<path d="M0 0 H900 C860 160 930 300 880 460 C850 560 910 660 880 760 H0 Z" fill="#f59e0b" opacity=".55"/>
+<rect x="0" y="760" width="1600" height="140" fill="#1e293b"/><g transform="translate(930 210) rotate(14)"><rect x="0" y="0" width="120" height="330" rx="40" fill="#d97706"/>
+<rect x="18" y="0" width="22" height="330" rx="10" fill="#fbbf24" opacity=".7"/>
+<path d="M120 165 h70 v240" stroke="#cbd5e1" stroke-width="16" fill="none" stroke-linejoin="round"/>
+<rect x="172" y="400" width="36" height="200" rx="16" fill="#0f172a"/></g><g transform="translate(1220 560)"><ellipse cx="120" cy="0" rx="120" ry="30" fill="#cbd5e1"/>
+<rect x="0" y="0" width="240" height="210" fill="#e2e8f0"/><ellipse cx="120" cy="210" rx="120" ry="30" fill="#e2e8f0"/>
+<ellipse cx="120" cy="0" rx="100" ry="22" fill="#f59e0b"/><rect x="0" y="70" width="240" height="70" fill="#d97706"/>
+<path d="M0 0 Q120 -150 240 0" stroke="#64748b" stroke-width="8" fill="none"/></g>
+<g fill="#f59e0b"><circle cx="1120" cy="800" r="14"/><circle cx="1170" cy="830" r="9"/><circle cx="1080" cy="840" r="7"/></g></svg>

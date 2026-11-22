@@ -1,0 +1,127 @@
+// Material Cost Estimator — data model
+// Money is ALWAYS integer centavos (minor currency units).
+// Percentages are ALWAYS integer basis points (5% = 500).
+// Quantities are integer thousandths of a unit ("milli-units") so no float drift is stored.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Hosted Postgres (e.g. Neon via the Vercel integration).
+// DATABASE_URL          = pooled connection, used by the app at runtime
+// DATABASE_URL_UNPOOLED = direct connection, used by migrations
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+/// Singleton row (id = 1) with app-wide settings.
+model Setting {
+  id       Int    @id @default(1)
+  currency String @default("PHP") // ISO 4217 code, used for display formatting
+  locale   String @default("en-PH")
+}
+
+/// Editable formula constants (concrete mix factors, CHB factors, paint coverage, ...).
+/// Key/value so the schema does not change when a constant is added.
+model FormulaDefault {
+  key         String @id // e.g. "concrete.A.cementBags"
+  value       Float
+  unit        String
+  description String
+  sortOrder   Int    @default(0)
+}
+
+model Supplier {
+  id        Int            @id @default(autoincrement())
+  name      String
+  contact   String?
+  address   String?
+  notes     String?
+  isSample  Boolean        @default(false)
+  createdAt DateTime       @default(now())
+  prices    PriceHistory[]
+}
+
+model Material {
+  id                Int            @id @default(autoincrement())
+  code              String         @unique // stable key used by takeoff formulas, e.g. "cement-40kg"
+  name              String
+  unit              String // bag, m3, pc, L, kg ...
+  category          String // concrete | rebar | masonry | tiles | paint | other
+  countable         Boolean        @default(false) // true => adjusted qty is rounded UP to whole units
+  defaultWastageBp  Int            @default(500)
+  isSample          Boolean        @default(false)
+  createdAt         DateTime       @default(now())
+  prices            PriceHistory[]
+  lineItems         LineItem[]
+}
+
+/// Append-only price list. A price change adds a row; rows are never overwritten.
+model PriceHistory {
+  id                Int       @id @default(autoincrement())
+  materialId        Int
+  material          Material  @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  supplierId        Int?
+  supplier          Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  unitPriceCentavos Int
+  effectiveDate     DateTime
+  note              String?
+  isSample          Boolean   @default(false)
+  createdAt         DateTime  @default(now())
+
+  @@index([materialId, effectiveDate])
+}
+
+model Project {
+  id                 Int        @id @default(autoincrement())
+  name               String
+  location           String?
+  description        String?
+  /// Global adjustments. null wastage => each material's default wastage.
+  globalWastageBp    Int?
+  globalMarkupBp     Int        @default(0)
+  globalEscalationBp Int        @default(0)
+  contingencyBp      Int        @default(0)
+  /// Set when the bill of materials is finalized: editing is locked and prices are frozen
+  /// at the price list as of this moment. null = still being edited.
+  finalizedAt        DateTime?
+  isSample           Boolean    @default(false)
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  workItems          WorkItem[]
+}
+
+/// One takeoff entry (e.g. "2F slab"), with its dimensions stored as JSON text.
+model WorkItem {
+  id        Int        @id @default(autoincrement())
+  projectId Int
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type      String // concrete-slab | concrete-beam | concrete-column | concrete-footing | rebar | chb-wall | floor-tile | paint
+  name      String
+  category  String // work category for the report, e.g. "Concrete Works"
+  params    String // JSON of the dimension inputs for this type
+  sortOrder Int        @default(0)
+  createdAt DateTime   @default(now())
+  lineItems LineItem[]
+}
+
+/// One material line produced by a work item's takeoff. Override fields are null => inherit.
+model LineItem {
+  id                    Int       @id @default(autoincrement())
+  workItemId            Int
+  workItem              WorkItem  @relation(fields: [workItemId], references: [id], onDelete: Cascade)
+  role                  String // which output of the formula, e.g. "cement", "sand", "blocks"
+  description           String
+  materialId            Int?
+  material              Material? @relation(fields: [materialId], references: [id], onDelete: SetNull)
+  unit                  String
+  quantityMilli         Int // takeoff quantity × 1000
+  priceOverrideCentavos Int? // null => latest price from the price list
+  wastageBp             Int?
+  markupBp              Int?
+  escalationBp          Int?
+
+  @@unique([workItemId, role])
+}

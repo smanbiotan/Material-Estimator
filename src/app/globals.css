@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/* Landing animations: slow zoom on the active slide, text fading up */
+@theme {
+  --animate-kenburns: kenburns 4.5s ease-out both;
+  --animate-fadeup: fadeup 0.8s ease-out both;
+  @keyframes kenburns {
+    from { transform: scale(1); }
+    to { transform: scale(1.08); }
+  }
+  @keyframes fadeup {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-kenburns, .animate-fadeup { animation: none !important; }
+}
+
+/* Print / "Save as PDF" layout for the budget report */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    font-size: 10pt;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .report-table {
+    font-size: 8.5pt;
+  }
+  .report-table thead {
+    display: table-header-group; /* repeat header row on every page */
+  }
+  .report-table tfoot {
+    display: table-row-group; /* totals only once, at the end — not repeated on each page */
+  }
+  .report-table tr {
+    break-inside: avoid;
+  }
+  .report-card {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+}
